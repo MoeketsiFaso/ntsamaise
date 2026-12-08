@@ -94,6 +94,14 @@ internal val sesothoUi = mapOf(
     "Estimated distance" to "Khakanyo ea sebaka",
     "Calibrated for" to "E lekanyelitsoe bakeng sa",
     "Ready to calibrate" to "E loketse ho lekanya",
+    "Haptic vibration alerts" to "Litemoso tsa ho thothomela",
+    "Haptics: Enabled" to "Ho thothomela: Ho buletsoe",
+    "Haptics: Disabled" to "Ho thothomela: Ho koetsoe",
+    "Immediate" to "Haufi haholo",
+    "Near" to "Haufi",
+    "Approaching" to "Pele",
+    "Automatic distance active" to "Tekanyo ea sebaka ea itirisang e sebetsa",
+    "Experimental camera alerts. Hold the phone upright, facing forward. Left and right refer to the camera view. Automatic distances and directional vibration assist your orientation. Steps, potholes and other drop-offs may be missed. Keep using your usual mobility aid." to "Litemoso tsa khamera ke tsa teko. Tšoara fono e eme e shebile pele. Letšehali le letona li latela khamera. Libaka tse lekantsoeng ka ho itirisa le ho thothomela ho tataisa tsela ea hau. Litepisi, likoti le likotsi tse ling li ka se bonahale. Tsoela pele ho sebelisa thuso ea hau ea ho tsamaea.",
     "Experimental camera alerts. Hold the phone upright, facing forward. Left and right refer to the camera view. Calibrated distances are approximate. Steps, potholes and other hazards may be missed. Keep using your usual mobility aid." to "Litemoso tsa khamera ke tsa teko. Tšoara fono e eme e shebile pele. Letšehali le letona li latela khamera. Libaka tse lekantsoeng ke likhakanyo. Litepisi, likoti le likotsi tse ling li ka se bonahale. Tsoela pele ho sebelisa thuso ea hau ea ho tsamaea.",
     "With a helper, measure from the camera to one stationary object (0.3–10 metres). Show the whole object, hold steady, enter that distance and tap Calibrate. Estimates apply only to this same object at the same angle. Do not switch objects or zoom. Calibration clears when detection stops, the camera rotates, or the selected object class changes." to "Ka mothusi, lekanya ho tloha khamereng ho ea nthong e le 'ngoe e sa sisinyeheng (0.3–10 limithara). Bontša ntho kaofela, tšoara khamera hantle, kenya sebaka ebe u tobetsa Lekanya sebaka. Likhakanyo li sebetsa feela nthong eona eo ka lehlakore lona leo. U se ke ua fetola ntho kapa ua atametsa khamera. Tekanyo ea hlakoloa ha temoho e emisa, khamera e potoloha kapa mofuta oa ntho o fetoha."
 )

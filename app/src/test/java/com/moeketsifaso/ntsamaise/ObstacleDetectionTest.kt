@@ -74,4 +74,39 @@ class ObstacleDetectionTest {
         assertFalse(gate.canAnnounce("ahead", 5_099))
         assertTrue(gate.canAnnounce("ahead", 5_100))
     }
+
+    @Test fun hazardFilteringRejectsTabletopAndPersonalClutter() {
+        for (nonHazard in listOf("cup", "spoon", "fork", "knife", "cell phone", "bottle", "book", "mouse")) {
+            assertNull(selectObstacle(listOf(box(0.4f, 0.6f, label = nonHazard))))
+        }
+        for (hazard in listOf("person", "car", "chair", "bicycle", "dog", "couch", "bus", "truck")) {
+            assertNotNull(selectObstacle(listOf(box(0.4f, 0.6f, label = hazard))))
+        }
+    }
+
+    @Test fun monocularDistanceUsesObjectHeightPriors() {
+        val personDist = estimateMonocularDistance("person", 0.5f)
+        val chairDist = estimateMonocularDistance("chair", 0.5f)
+        assertTrue("Person should estimate further than chair of identical image height", personDist > chairDist)
+        assertEquals(1.70f * 1.05f / 0.5f, personDist, 0.05f)
+        assertEquals(0.85f * 1.05f / 0.5f, chairDist, 0.05f)
+    }
+
+    @Test fun proximityClassificationIdentifiesUrgencyTiers() {
+        assertEquals(ObstacleProximity.IMMEDIATE, classifyProximity(1.0f, 0.1f, 0.5f))
+        assertEquals(ObstacleProximity.IMMEDIATE, classifyProximity(2.0f, 0.30f, 0.5f))
+        assertEquals(ObstacleProximity.IMMEDIATE, classifyProximity(2.0f, 0.1f, 0.95f))
+        assertEquals(ObstacleProximity.NEAR, classifyProximity(2.2f, 0.12f, 0.6f))
+        assertEquals(ObstacleProximity.APPROACHING, classifyProximity(4.5f, 0.05f, 0.5f))
+    }
+
+    @Test fun feedbackIncludesAutomaticDistanceAndProximityObservation() {
+        val feedback = obstacleFeedback(listOf(box(0.4f, 0.6f, top = 0.2f, bottom = 0.9f, label = "chair")),
+            FrameGeometry(480, 640, 0))
+        assertNotNull(feedback.obstacle)
+        assertNotNull(feedback.obstacle?.estimatedDistance)
+        assertNotNull(feedback.obstacle?.proximity)
+        assertTrue(feedback.display.contains("chair"))
+        assertTrue(feedback.display.contains("m"))
+    }
 }

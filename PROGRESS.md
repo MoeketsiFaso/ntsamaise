@@ -1,6 +1,67 @@
 # NTSAMAISE project progress
 
-Last updated: 2026-10-29
+Last updated: 2026-11-18
+
+## Obstacle guidance and automatic distance overhaul (2026-11-18)
+
+Overhauled obstacle guidance from experimental tape-measure manual calibration to an
+automatic, monocular distance and directional assistance pipeline:
+1. Navigation hazard filtering: Replaced indiscriminately alerting on all 80 COCO classes with
+   a dedicated `isNavigationHazard` filter and height priors table (`NAVIGATION_HAZARDS`).
+   Suppressed common tabletop/handheld non-obstacles (cups, cutlery, phones, bottles, books).
+2. Automatic monocular distance estimation: Replaced manual reference distance entry and tape-measure
+   calibration buttons with automatic pinhole camera model estimation (D = (H_prior * f_norm) / h_norm)
+   based on typical physical heights (person 1.70 m, car 1.50 m, bicycle 1.00 m, chair 0.85 m, couch 0.85 m, dog 0.55 m).
+3. Walking corridor and proximity urgency tiers: Refined horizontal walking corridor (0.35..0.65)
+   for Ahead/Left/Right classification, and added IMMEDIATE (<1.5 m), NEAR (1.5–3.0 m), and
+   APPROACHING (>3.0 m) urgency tiers with color-coded live bounding box overlays and status badges.
+4. Directional & urgency-modulated haptic vibration (`ObstacleHaptics.kt`): Added distinctive vibration
+   patterns (Ahead: steady double-pulse; Immediate Ahead: urgent triple-pulse; Left: sustained pulse;
+   Right: rapid double-tap) with user toggle on `ObstacleScreen` and `<uses-permission android:name="android.permission.VIBRATE" />`.
+5. Fixed baseline test defects in `CurrencyDetector.kt` coordinate decoding and feedback assertions.
+
+Verification: All 88 unit tests passed (`:app:testDebugUnitTest`) with zero errors or failures.
+Debug APK assembled successfully (`:app:assembleDebug`). Added 8 new unit tests across
+`ObstacleDetectionTest.kt` and `ObstacleHapticsTest.kt`. Physical on-device walking and
+user accessibility evaluation with visually impaired users remain outstanding.
+
+## Android launcher icon (2026-11-08)
+
+Replaced the default Android launcher artwork with a NTSAMAISE icon showing an
+eye and camera aperture, using high-contrast white, teal, amber and navy. Added
+the generated artwork, a transparent adaptive-icon foreground, a solid navy
+background, and a white monochrome layer for supported themed launchers. Updated
+the adaptive and round adaptive icon definitions and generated density-sized
+legacy launcher images for mdpi through xxxhdpi. Manifest references already
+pointed to these launcher resource names, so no manifest changes were needed.
+
+Verification: checked generated image dimensions and inspected resource paths
+and XML references. No Android build or device launcher verification was run.
+
+## Dissertation acronym list (2026-11-04)
+
+Added `ACRONYMS.md` with 30 terms relevant to the NTSAMAISE dissertation,
+including TTS, ML, YOLO11s and BVI. Included expansions and brief relevance
+notes, and marked general terms that should only remain if used in the final
+dissertation. Documentation-only update; no build or tests run.
+
+## Methodology chapter expansion (2026-11-04)
+
+Added `CHAPTER_3_EXPANDED.md` with expanded sections 3.6.1â€“3.6.5 and
+3.6.7â€“3.6.9 based on `PROJECT_CONTEXT.md`, this progress record, and inspected
+Android source. The draft distinguishes implemented capabilities from planned
+work and outstanding validation. It corrects unsupported methodology claims:
+the project records do not substantiate a 500-image dataset, 50 images per
+denomination, a 70/20/10 split, or the described YOLOv11s training run. It also
+records that current banknote classes include five Maloti and five Rand values,
+and that Identify Product remains unimplemented. No application code changed.
+
+Verification: compared the chapter statements against current project records
+and relevant Kotlin source. No build or tests were run because this was a
+documentation-only update. Existing limitations remain: recent currency/camera
+changes lack build/device verification; accessibility, banknote accuracy,
+colour estimates, obstacle guidance, OCR quality and Sesotho output need further
+evaluation.
 
 ## Gradle build configuration fix (2026-10-29)
 
@@ -507,3 +568,50 @@ The top result was `100 Loti` at 46.7%, while the pictured note is marked 100 Ra
 the predicted box spans much of the frame and is poorly localized. Annotation drawing
 works, but this sample confirms the model still misclassifies and localizes poorly.
 Annotated output: `model/34599ce9-IMG_E8379_JPG.rf.e325206d0e84dfad364fac99248cb12a_currency_result.jpg`.
+
+## Combined simulated Chapters 4 and 5 (2026-11-05)
+
+Created CHAPTERS_4_5_EDUCATIONAL_SIMULATION.docx, combining an objective-led presentation of results with a discussion, limitations and conclusion. Hypothetical participant findings and example test results are prominently marked as simulated in the document and page footer; they are explicitly distinguished from the project-record YOLO11s metrics and are not research evidence. The source files and application were not changed. Document structure and tables were checked; visual rendering could not be verified because LibreOffice is unavailable in this environment.
+
+
+## YOLO11s Colab metrics (2026-11-05)
+
+User reported Google Colab notebook training metrics for the YOLO11s banknote model:
+mAP@50 100%, precision 98.0%, recall 98.3%, and F1 98.0%. These values are
+recorded as user-provided results; the notebook output and evaluation configuration
+were not independently inspected in this update. The dataset size/classes, train,
+validation and test split, sample counts, epoch/checkpoint, and whether the metrics
+are from validation or a held-out test set still need to be recorded before treating
+them as independently reproducible or directly comparable. No build or tests were run.
+
+## Review of updated YOLO11s Colab notebook (2026-11-05)
+
+Inspected `Rand_and_Loti_Recognition (1).ipynb`. Its saved training-cell output reports a pretrained `yolo11s.pt` run with Ultralytics 8.4.202, 60 epochs, image size 480, batch 16, and 454 training images plus 454 validation images (680 validation instances; zero background images). The best-checkpoint validation summary shown in that cell is precision 0.989, recall 0.993, mAP50 0.994, and mAP50-95 0.987. The visible run output does not report F1 98.0% or mAP50 exactly 100%; those user-reported values may come from a different run or metric display and are not reconciled here.
+
+The exact data split and result provenance remain uncertain because notebook outputs are inconsistent: the 90/10 split command reports that `/content/custom_data` does not exist; a background-count cell shows 205 train and 42 validation images; the training cell later copies `custom_data/train` and `custom_data/valid` and reports 454 images in each; a prediction cell references `train-7` while the training output saves to `train`; and a packaging cell reports that `runs/detect/train/weights/best.pt` is missing. Execution counts are blank. Therefore the 454/454 figures are recorded as the saved training-cell output, not confirmed independent split provenance. It is not established that train and validation contain no duplicate or near-duplicate images. The screenshots/confusion matrices should be confirmed to belong to this same checkpoint and evaluation configuration before reporting the values together. No notebook cells were executed in this review.
+
+## Chapter 4-5 metrics update and Chapter 3 method note (2026-11-05)
+
+Updated `CHAPTERS_4_5_EDUCATIONAL_SIMULATION.docx` with the saved Colab training-cell configuration (pretrained YOLO11s, 60 epochs, image size 480, batch 16), logged 454/454 train/validation counts, and best-checkpoint validation output (precision 98.9%, recall 99.3%, mAP50 99.4%, mAP50-95 98.7%). Added the supplied training plot and confusion matrices. The text distinguishes these saved outputs from earlier lower metrics and from instructional simulated participant examples, and documents the split/run-path inconsistencies and confusion-matrix discrepancy. Added a Chapter 3 insertion guide in the combined document and updated `CHAPTER_3_EXPANDED.md` with the provisional method details and verification needs.
+
+Structural check confirms the document opens with six tables and three embedded figures. Visual render could not be verified because LibreOffice is unavailable in this Windows environment; no Colab cells, Android builds or tests were run.
+
+## Deep Learning Indaba X Lesotho presentation (2026-11-16)
+
+Created an 11-slide presentation introducing NTSAMAISE as a Lesotho-focused
+Android assistive vision research prototype. It covers the prototype flows,
+on-device models, English/Sesotho speech, banknote validation metrics, current
+limitations, and proposed research questions. The notebook metrics are labeled
+as validation output, with the unresolved split provenance and lack of a
+confirmed separate test set stated in the presentation. Device-testing and
+usability evidence is carefully scoped to the versions and dates recorded in
+this file. The presentation is a live artifact in the Codex presentation
+session; no Android code, build, or tests changed.
+
+Verification: confirmed 11 slides and speaker notes in the presentation session
+and requested slide renders. A full visual inspection of rendered slide images
+was unavailable in the session response.
+
+## Chapter 3 currency-method paragraph correction (2026-11-05)
+
+Replaced the unsupported statement about a fictional 1,000-image, five-class classification dataset and a completed unseen-test evaluation in `CHAPTER_3_EXPANDED.md`. The revised text describes the ten-class YOLO11s detector and the saved Colab log (pretrained checkpoint, 60 epochs, image size 480, batch 16, 454 train/454 validation images, 680 validation instances), while retaining the recorded split/run provenance limitations and absence of a confirmed separate test set. Documentation-only edit; no build or tests run.

@@ -4,7 +4,12 @@ import java.util.Locale
 import kotlin.math.abs
 
 internal data class FrameGeometry(val width: Int, val height: Int, val rotation: Int)
-internal data class ObstacleObservation(val bounds: DetectedObject, val geometry: FrameGeometry)
+internal data class ObstacleObservation(
+    val bounds: DetectedObject,
+    val geometry: FrameGeometry,
+    val estimatedDistance: Float? = null,
+    val proximity: ObstacleProximity? = null
+)
 internal data class DistanceCalibration(val reference: ObstacleObservation, val meters: Float)
 
 /** Similar triangles for the SAME object, pose, camera and field of view; not depth sensing. */
